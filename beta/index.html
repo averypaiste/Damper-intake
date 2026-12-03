@@ -223,6 +223,7 @@
   .pcat { flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:99px; padding:6px 12px; font-size:14px; font-weight:500; }
   .pcat.on { background:#1a7f4b; border-color:#1a7f4b; color:#fff; }
   .psec { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:16px 2px 6px; }
+  .job.opening { opacity:.6; pointer-events:none; }
   .job { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:7px; cursor:pointer; }
   .job.cur { border-color:#1a7f4b; box-shadow:0 0 0 1px #1a7f4b; }
   .jsq { width:40px; height:40px; border-radius:9px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:16px; flex:0 0 auto; }
@@ -983,7 +984,7 @@ async function savePhotos(c, t, vid, photoNames) {
       const m = offMap(); if (m[base]) { m[base].bytes = bytes; setOffMap(m); } setJobBar();
     }
     setErr('err_photos', failed ? { t: Date.now(), code: String(lastWhy || ''), text: `${failed} of ${total} photos could not be saved for offline viewing (${lastWhyText || 'unknown reason'}). Tap Refresh lists to retry.` } : null);
-  } catch (e) { setErr('err_photos', { t: Date.now(), code: '', text: 'Could not save photos for offline: ' + (e && e.message ? e.message : e) }); }
+  } catch (e) { if (e !== STALE) setErr('err_photos', { t: Date.now(), code: '', text: 'Could not save photos for offline: ' + (e && e.message ? e.message : e) }); }
   updateMsgDot();
   photoJob = false;
   setDl(total && failed ? 'Some photos could not be saved. Tap Refresh lists to retry.' : '');
@@ -1010,7 +1011,7 @@ const job = {
     return rev;
   },
 };
-const APP_VERSION = '2026-11-21-c (test copy)';
+const APP_VERSION = '2026-12-03-a (test copy)';
 try { document.getElementById('verFoot').textContent = 'Damper Inspection · version ' + APP_VERSION; } catch {}
 let quietRetry = false;
 function report(msg, manual) {
@@ -1041,17 +1042,23 @@ async function pickIdColumn(t, c, vid) {
   const filled = (x) => rows.filter((r) => { const v = Array.isArray(r.fields[x.name]) ? r.fields[x.name][0] : r.fields[x.name]; return v != null && typeof v !== 'object' && String(v).trim() !== ''; }).length;
   return cands.map((x) => ({ x, n: filled(x) })).sort((a, b) => b.n - a.n)[0].x;
 }
+// Opening another job stops a refresh of the old one at its next step, instead of waiting for it to finish
+let jobGen = 0, refreshGen = 0, refreshCtl = null;
+const STALE = new Error('switched job');
+const staleRefresh = () => refreshing && refreshGen !== jobGen;
 async function refreshOptionsInner(manual) {
-  const c = cfg();
+  const c = cfg(), gen = refreshGen = jobGen, live = () => { if (gen !== jobGen) throw STALE; };
   if (!c.token) { if (manual) toast('Add your token in Settings first'); return; }
   if (!navigator.onLine) { if (manual) toast('Needs a connection'); return; }
   try {
     const r = await airtableGet(`https://api.airtable.com/v0/meta/bases/${c.base}/tables?include%5B%5D=visibleFieldIds`, { headers: { Authorization: 'Bearer ' + c.token } });
+    live();
     if (!r.ok) {
       report(r.status === 401 ? 'Airtable refused the token (error 401). Check it in Settings.' : r.status === 403 || r.status === 404 ? 'This job is not shared with your token yet (error ' + r.status + '). In Airtable, edit the token and add this base (or the whole workspace).' : 'Could not load lists (error ' + r.status + ')', manual);
       return;
     }
     const tables = (await r.json()).tables;
+    live();
     saveSchema(tables);
     refreshMaps(tables, manual); // runs alongside; it only reads the Drawings table
     if (localStorage.getItem('autoView')) { // a job opened for the first time: start on its first Tech View
@@ -1154,6 +1161,7 @@ async function refreshOptionsInner(manual) {
         const fillCols = FIELDS.filter((x) => !x.existing && !x.newOnly).map((x) => ({ key: x.key, fd: findField(t, x.key, vis) })).filter((x) => x.fd && vis(x.fd));
         const wantCols = [...new Set([fld.name, ...(bcol ? [bcol.name] : []), ...showCols.map((x) => x.name), ...fillCols.map((x) => x.fd.name), ...(missCol ? [missCol.name] : [])])];
         const { records: allRecs, status: rowsErr } = await readAll(tableRef(c), { fields: wantCols, view: vid, maxPages: 50, base: c.base, token: c.token });
+        live();
         if (rowsErr) { report('Could not finish loading the dampers (error ' + rowsErr + '). Your last list was kept.', manual); return; }
         const scanned = allRecs.length;
         for (const rec of allRecs) {
@@ -1246,11 +1254,14 @@ async function refreshOptionsInner(manual) {
         for (const o1 of Object.values(fill)) for (const v of o1[f.key] || []) used[v] = (used[v] || 0) + 1;
         out[f.key].used = used;
       }
+      live();
       const keepPics = await loadDetail();
+      live();
       pendingDetail.pics = (keepPics && keepPics.pics) || {};
       await saveDetail(pendingDetail);
       savePhotos(c, t, vid, pendingDetail.photos); // runs in the background
     }
+    live();
     const noPics = [];
     for (const name of PHOTOS) { const fl = findField(t, name, vis); if (fl) names[name] = fl.name; if (!fl || !vis(fl)) noPics.push(name); }
     localStorage.setItem('noPics', JSON.stringify(noPics)); showPhotoBlocks();
@@ -1276,6 +1287,7 @@ async function refreshOptionsInner(manual) {
     if (notes.length && !missing.length && !problems.length) msg += ' ' + notes.join(' ');
     report(msg, manual);
   } catch (err) {
+    if (err === STALE || gen !== jobGen) return; // another job was opened meanwhile: drop what this refresh found
     const net = err instanceof TypeError && /fetch|network|load/i.test(String(err.message));
     report(net ? 'Could not reach Airtable. Check your connection.' : 'Could not finish loading the lists: ' + (err && err.message ? err.message : err), manual);
   }
@@ -1301,12 +1313,16 @@ let nextSlot = 0;
 async function pace() { // about 4 requests a second in total, even when lists and photos load at the same time
   const now = Date.now(), at = Math.max(now, nextSlot); nextSlot = at + 260;
   if (at > now) await new Promise((res) => setTimeout(res, at - now));
+  if (staleRefresh()) throw STALE;
 }
 async function airtableGet(url, init) {
+  if (refreshing && refreshCtl && !(init && init.signal)) init = { ...init, signal: refreshCtl.signal }; // so opening another job can cut it off
   for (let i = 0; i < 6; i++) {
+    if (staleRefresh()) throw STALE;
     await pace();
     let r;
     try { r = await fetch(url, init); } catch (e) { // a dropped connection: wait and try again before giving up
+      if (e && e.name === 'AbortError') throw STALE;
       if (!navigator.onLine || i >= 3) throw e;
       await new Promise((res) => setTimeout(res, 1000 * (i + 1))); continue;
     }
@@ -1340,7 +1356,8 @@ async function refreshOptions(manual) {
   lastRefresh = Date.now();
   if (refreshing) { if (manual) report('Still loading the lists. Try again in a few seconds.', manual); return; }
   refreshing = true;
-  try { await refreshOptionsInner(manual); } finally { refreshing = false; fillMainView(); renderHome(); }
+  refreshCtl = new AbortController();
+  try { await refreshOptionsInner(manual); } finally { refreshing = false; refreshCtl = null; fillMainView(); renderHome(); }
 }
 
 
@@ -3332,7 +3349,7 @@ function renderJobs() {
     const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'jbtn'; dl.textContent = o ? '✓' : '⬇'; dl.style.color = o ? '#1a7f4b' : ''; dl.setAttribute('aria-label', 'Use offline');
     dl.onclick = (e) => { e.stopPropagation(); openOff(b.id, b.name); };
     d.append(sq, t, star, dl);
-    d.onclick = () => switchJob(b.id, b.name);
+    d.onclick = () => switchJob(b.id, b.name, d);
     return d;
   };
   const sec = (title, arr, max) => {
@@ -3363,10 +3380,12 @@ async function snapJob(b) {
 async function loadSnap(b) { try { const r = await (await caches.open('beta-jobs')).match(JKEY(b)); return r ? await r.json() : null; } catch { return null; } }
 async function dropSnap(b) { try { await (await caches.open('beta-jobs')).delete(JKEY(b)); } catch {} }
 let switching = false;
-async function switchJob(base, name) {
+async function switchJob(base, name, card) {
   const c = cfg();
   if (base === c.base) { showJobs(false); return; }
   if (switching) return; switching = true;
+  jobGen++; if (refreshCtl) refreshCtl.abort(); // the old job's refresh stops now instead of finishing first
+  if (card) { card.classList.add('opening'); const s = card.querySelector('.jt span'); if (s) { s.className = ''; s.textContent = 'Opening…'; } }
   try {
     for (let i = 0; i < 150 && refreshing; i++) await new Promise((r) => setTimeout(r, 200)); // let a refresh of the old job finish first
     if (isOffline(c.base)) await snapJob(c.base).catch(() => {}); // keep what this phone has for the job we are leaving
