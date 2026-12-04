@@ -10,20 +10,31 @@ How the app at https://averypaiste.github.io/Damper-intake/beta/ should look and
 
 ## Colors
 
+Since 2026-12-04 the look follows the rules of the [taste-skill](https://github.com/Leonxlnx/taste-skill) design guide, kept close to the Airtable mobile app. The screen is mostly neutral (white and warm grays) with **one accent, teal**, used only for things you can tap and for what is selected. The overrides are in the `Look 2026-12` block at the end of the `<style>`.
+
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--brand` | `#0e7c74` (teal) | `#3fb8ad` | Top bar, main buttons, links, selected tab |
-| `--bg` | `#f5f6f8` | `#12151a` | Page background, input fields |
-| `--card` | `#fff` | `#1b2028` | Cards, dialogs, bottom bar |
-| `--ink` | `#1b1f24` | `#e8ecf1` | Main text |
-| `--muted` | `#667085` | `#98a2b3` | Hints, labels, secondary text |
-| `--line` | `#d9dde3` | `#2e3642` | Borders, dividers |
-| `--ok` | `#1a7f4b` | | Synced, saved on phone |
-| `--warn` | `#b54708` | | Waiting to sync, saving |
-| `--err` | `#b42318` | | Errors; the top bar turns this red when offline |
+| `--brand` | `#0e7c74` (teal) | `#3fb8ad` | The one accent: main button, links, selected tab, back arrow, focus ring |
+| `--brand-soft` | `#e3f2f0` | `#173634` | Pill behind the selected tab icon |
+| `--bg` | `#f6f5f3` (warm off-white) | `#141312` | Page background |
+| `--card` | `#fff` | `#1d1c1a` | Top bar, cards, lists, dialogs, bottom bar, fields |
+| `--ink` | `#1c1917` (warm near-black, never pure black) | `#f2f0ed` | Main text; also the selected filter tab |
+| `--muted` | `#6b6560` | `#a39e98` | Hints, secondary text |
+| `--line` | `#e7e4e0` | `#2f2d2a` | 1px hairlines and borders |
+| `--ok` / `--warn` / `--err` | `#1a7f4b` / `#b54708` / `#b42318` | | Synced / waiting / errors. The top bar turns red when offline |
 
+- The top bar is white and plain (title in ink, a thin line under it). It is not a solid teal band anymore.
 - Dark mode follows the phone's setting (`prefers-color-scheme`). Any new color needs a dark version too.
-- Pass is green (`#d9f5e1` / `#126b32`) and Fail is red (`#fde0de` / `#a3201a`) everywhere they show up.
+- Pass is green (`#e3f5e8` / `#11743a`) and Fail is red (`#fdebea` / `#b42318`), with darker versions in dark mode.
+- No violet or lavender in the app's own design, no gradients, and no colored text highlights. (The colors of choice ovals come from Airtable and are the exception.)
+
+## Type, spacing and shape
+
+- System font. Body and fields are 16px. Labels and hints are 13–14px. Nothing smaller than 12px. Sentence case: no all-caps labels.
+- Corners: 8px for fields and buttons, 12px for cards, lists and tap buttons, 20px for dialogs and sheets, and pills for chips and the + New damper button.
+- No box inside a box. Lists sit straight on the page, as one bordered list with hairlines between rows.
+- Tap targets are 44px or bigger. The Pass/Fail buttons are 48px.
+- Motion stays small: a button shrinks a little (`scale(.97)`, 140ms) when pressed. Nothing fades in on scroll and nothing bounces. Phones set to reduce motion get none of it.
 
 ## Colored ovals (choices)
 
@@ -44,16 +55,16 @@ This is the most important rule: **a choice looks exactly like it does in Airtab
 
 ## Layout
 
-- **Top bar**: teal, sticky, with a ‹ back arrow on the top left. It turns red when there is no signal.
+- **Top bar**: white, sticky, with a teal ‹ back arrow on the top left. It turns red when there is no signal.
 - **Bottom bar** (`#tabbar`): Tech view · Manager view · Map · Offline · Synced. The selected tab is teal with a light teal pill behind its icon. Badges are orange circles.
-- **Cards**: white, 1px `--line` border, 12px corners, 16px padding.
+- **Cards**: white, 1px `--line` hairline, 12px corners, 16px padding, no shadows (only dialogs and the + New damper button have one).
 - **Phone first**: the content is 640px wide max. On a computer or tablet (760px and wider) it uses the room: wide table, wider damper page (880–1000px), centered pick-list sheet. Never leave a big screen looking like a shrunken phone.
 - **Manager view table**: Airtable grid style. Damper ID stays pinned on the left, and the column-name row stays pinned at the top while scrolling down. Grouped by Operational Test, with counts.
 - **Jobs page**: one box per job, with a colored square for its type (D blue, Dr purple, AC teal, R orange). Tapping anywhere on the box opens the job right away. ☆ pins it and ⬇ saves it on the phone.
 
 ## Buttons and taps
 
-- Main button: solid teal, white bold text, 10px corners, 12px × 16px padding. Second choice: teal outline (`.secondary`).
+- Only one solid button per screen: solid teal with white bold text. Every other button is white with a hairline border and ink text (`.secondary`). No gradient, ghost or shadowed buttons.
 - Tap targets are at least 44px (the Pass/Fail quick buttons are 44×44).
 - Hold-to-copy and tap-to-paste in the table, and hold-and-drag photos between photo boxes. A black bar at the bottom explains what to do and has a Done/Cancel button.
 - Saving happens by itself: there is **no Save button**. Changes save when you close the page or go to the next damper, and they sync when there is signal.
