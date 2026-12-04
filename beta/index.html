@@ -425,12 +425,91 @@
   /* Manager view table */
   .gridwrap { border-color:var(--line); border-radius:var(--r-m); background:var(--card); }
   @media (prefers-reduced-motion: reduce) { button { transition:none; } button:active { transform:none; } }
+
+  /* ===== Computer layout 2026-12 (looks like the Airtable website). Phones are not changed. ===== */
+  #atSide, #atVn, #atPills, #hdJob, .atFoot { display:none; }
+  #atBar { display:contents; }
+  @media (min-width:1000px) {
+    body { background:var(--card); }
+    header { height:60px; padding:0 20px; gap:10px; }
+    #hdJob { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:700; color:var(--ink); min-width:0; flex:1; }
+    #hdJob i { width:32px; height:32px; border-radius:8px; background:var(--brand); color:#fff; font-style:normal; font-size:15px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+    #hdJob span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    body:has(#home:not([hidden])) #ttl h1 { display:none; }
+    body:has(#projects:not([hidden])) #hdJob { display:none; }
+    #ttl { flex:0 0 auto; }
+    /* tabs across the top, like Airtable's table tabs */
+    #tabbar { position:sticky; top:60px; bottom:auto; z-index:5; justify-content:flex-start; gap:0; height:40px; padding:0 12px; background:var(--brand-soft); border-top:0; border-bottom:1px solid var(--line); }
+    #tabbar button { flex:0 0 auto; max-width:none; flex-direction:row; gap:6px; min-height:40px; height:40px; padding:0 16px; border-radius:0; border-right:1px solid var(--line); font-size:14px; font-weight:400; color:var(--ink); }
+    #tabbar button b { display:none; }
+    #tabbar button.on { background:var(--card); color:var(--ink); font-weight:600; border-radius:6px 6px 0 0; }
+    #tabbar i { position:static; margin-left:2px; }
+    #tabbar #tabOff.kept { color:var(--ok); } #tabbar #tabOff.saving { color:var(--warn); }
+    /* views list on the left */
+    #atSide { display:block; position:fixed; left:0; top:100px; bottom:0; width:260px; overflow-y:auto; border-right:1px solid var(--line); background:var(--card); padding:10px 8px 24px; font-size:14px; z-index:3; }
+    body:has(#projects:not([hidden])) #atSide { display:none; }
+    body:has(#home:not([hidden])) main { margin-left:260px; max-width:none; padding:0; }
+    body:has(#home:not([hidden])) #btnNew { display:none; }
+    #atSide button { display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:6px 10px; background:none; border:0; border-radius:6px; color:var(--ink); font-size:14px; font-weight:400; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #atSide button:hover { background:var(--bg); }
+    #atSide [hidden] { display:none; }
+    #atSide button.on { background:#ebebeb; font-weight:600; }
+    #atSide .new { font-weight:600; }
+    #atFind { min-height:36px; font-size:14px; border:0; border-bottom:1px solid var(--line); border-radius:0; margin:2px 0 6px; background:transparent; }
+    #atFind:focus { outline:0; border-bottom-color:var(--brand); }
+    #atSide .sec { padding:12px 10px 4px; font-size:13px; font-weight:600; color:var(--muted); }
+    .gi { color:#2d7ff9; flex:0 0 auto; }
+    .vdot { width:11px; height:11px; border-radius:50%; background:#20c933; display:inline-block; flex:0 0 auto; }
+    /* the job page: no card, one toolbar row on top of the table */
+    #home > .card { padding:0; }
+    #home .jobbar, #home .vrow { display:none; }
+    #atBar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-height:48px; padding:6px 16px; border-bottom:1px solid var(--line); position:sticky; top:100px; z-index:4; background:var(--card); }
+    #atVn { display:flex; align-items:center; gap:6px; font-weight:700; font-size:15px; margin-right:auto; }
+    #atPills { display:flex; gap:6px; }
+    #atPills span { padding:6px 10px; border-radius:6px; font-size:13px; white-space:nowrap; color:#1d1f25; }
+    #atPills .grp { background:#e5dcfa; } #atPills .srt { background:#fee2d5; }
+    #atBar .fchips { margin:0; gap:6px; flex-wrap:nowrap; }
+    #atBar .fchips select { min-height:32px; font-size:13px; }
+    #atBar .sbar { margin:0; width:240px; }
+    #atBar .sbar input { min-height:32px; font-size:13px; padding:4px 10px; }
+    #atBar #btnOffline { min-height:32px; font-size:13px; }
+    #home #dl, #home #hMsg { margin:8px 16px; }
+    #dlist { padding:0; }
+    #dlist > :not(.gridwrap):not(.atFoot) { margin-left:16px; margin-right:16px; }
+    #dlist > :first-child:not(.gridwrap) { margin-top:12px; }
+    body:has(#home:not([hidden])) .verfoot { margin-left:260px; }
+    body:has(#projects:not([hidden])) #ttl { flex:1; }
+    #savedCard { margin:12px 16px; }
+    /* the table, Airtable grid style */
+    #home .gridwrap { margin:0; border:0; border-radius:0; background:var(--card); }
+    #home .gc { min-height:132px; align-items:flex-start; padding:10px 8px; font-size:13px; white-space:normal; border-color:#e1e1e1; background:var(--card); }
+    #home .ghead .gc { min-height:56px; align-items:flex-start; background:var(--card); color:var(--ink); font-weight:500; font-size:13px; line-height:1.4; border-bottom:1px solid #d0d0d0; }
+    #home .gfirst { box-shadow:2px 0 0 #d9d9d9; font-weight:400; }
+    #home .gnum { color:var(--muted); width:40px; }
+    #home .gc img { width:100%; height:118px; object-fit:cover; border-radius:2px; margin:-4px 0; }
+    #home .gbadge { right:12px; bottom:12px; }
+    #home .ggrp { background:var(--card); border-top:24px solid #f4f4f4; border-bottom:1px solid #e1e1e1; padding:8px 12px 10px; }
+    #home .ggrp .gl { flex-wrap:wrap; gap:2px 8px; max-width:260px; }
+    #home .ggrp .gk { flex-basis:100%; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 0 22px; }
+    #home .gcount { font-size:12px; color:var(--muted); } #home .gcount b { font-weight:400; color:var(--muted); }
+    #home .chip { font-size:13px; padding:2px 10px; }
+    #home .lk { background:#e4eaf2; color:#1d1f25; font-size:13px; padding:2px 8px; border-radius:6px; }
+    .atFoot { display:flex; align-items:center; gap:20px; border-top:1px solid #e1e1e1; padding:8px 12px 80px; font-size:12px; color:var(--muted); }
+    .atFoot button { width:30px; height:30px; min-height:30px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:18px; }
+  }
+  @media (min-width:1000px) and (prefers-color-scheme: dark) {
+    #atSide button.on { background:#2a2826; }
+    #atPills .grp { background:#3a3150; color:#e8e0ff; } #atPills .srt { background:#4a2f22; color:#ffe2d3; }
+    #home .gc, #home .ghead .gc { border-color:#2f2d2a; }
+    #home .ggrp { border-top-color:#191816; border-bottom-color:#2f2d2a; }
+    #home .lk { background:#26344f; color:#cdd9f5; }
+  }
 </style>
 </head>
 <body>
 <header>
   <button type="button" id="btnToJobs" aria-label="Back to jobs" title="Jobs">‹</button>
-  <div id="ttl"><h1><span class="long">Damper Inspection · TEST</span><span class="short">Dampers · TEST</span></h1><span id="net">Online</span></div>
+  <div id="hdJob"><i>D</i><span></span></div><div id="ttl"><h1><span class="long">Damper Inspection · TEST</span><span class="short">Dampers · TEST</span></h1><span id="net">Online</span></div>
   <button class="small secondary hic" id="btnMsgs" aria-label="Messages" title="Messages">✉<span id="msgDot" hidden style="position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#f79009"></span></button>
   <button class="small secondary hic" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
   <button class="small secondary hic" id="btnHelp" aria-label="Help" title="Help">?</button>
@@ -444,6 +523,15 @@
   <button type="button" id="tabOff"><b>⬇</b><span>Offline</span></button>
   <button type="button" id="tabSync"><b>☁</b><span>Synced</span><i id="tabSyncN" hidden></i></button>
 </nav>
+<aside id="atSide" aria-label="Views">
+  <button type="button" class="new" id="atNew">+ New damper</button>
+  <input id="atFind" type="search" placeholder="Find a view" autocomplete="off" spellcheck="false">
+  <div class="sec">Views</div>
+  <div id="atViews"></div>
+  <div class="sec" id="atMapsSec">Maps</div>
+  <button type="button" id="atMap"><span class="gi">🗺</span>Drawings</button>
+  <button type="button" id="atMU"><span class="gi">📍</span>Markup</button>
+</aside>
 <div id="moveBar" hidden><div id="mvText"></div><div id="mvHint" class="hint"></div><label id="mvKeepL"><input type="checkbox" id="mvKeep"> Keep a copy in the old box too</label><button type="button" id="mvCancel">Cancel</button></div>
 <div id="pasteBar" hidden><div id="pbVal"></div><div id="pbHint" class="hint"></div><button type="button" id="pbDone">Done</button></div>
 <main>
@@ -466,6 +554,7 @@
       </div>
       <p class="hint" id="dl" hidden style="margin:-4px 0 10px"></p>
       <p id="hMsg" hidden style="margin:-4px 0 10px;font-weight:600"></p>
+      <div id="atBar"><span id="atVn"></span>
       <div id="hFilters" class="fchips" style="display:none">
         <button type="button" class="chipf miss" id="hMiss" hidden></button>
         <select id="hBld" aria-label="Building"></select>
@@ -475,6 +564,7 @@
         <select id="hOp" aria-label="Operational test result"></select>
       </div>
       <div class="sbar"><input id="hSearch" type="search" placeholder="🔍 Search dampers…" autocomplete="off" autocapitalize="off" spellcheck="false"><span id="hCount"></span></div>
+      <span id="atPills"></span></div>
       <div id="dlist"></div>
     </div>
     <section class="card" id="savedCard" hidden style="margin-top:12px">
@@ -1074,7 +1164,7 @@ const job = {
     return rev;
   },
 };
-const APP_VERSION = '2026-12-04-b (test copy)';
+const APP_VERSION = '2026-12-04-c (test copy)';
 try { document.getElementById('verFoot').textContent = 'Damper Inspection · version ' + APP_VERSION; } catch {}
 let quietRetry = false;
 function report(msg, manual) {
@@ -1953,7 +2043,8 @@ async function syncMove(it, c) {
 function pinHead() {
   const h = document.querySelector('#home .ghead') || document.querySelector('.ghead'); if (!h) return;
   const w = h.closest('.gridwrap'), bar = document.querySelector('header');
-  const top = bar ? bar.getBoundingClientRect().bottom : 0, r = w.getBoundingClientRect();
+  const top = WIDE() ? Math.max(...['header', '#tabbar', '#atBar'].map((q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().bottom : 0; })) // computer: under the top bar, tabs and toolbar
+    : bar ? bar.getBoundingClientRect().bottom : 0, r = w.getBoundingClientRect();
   const y = Math.max(0, Math.min(top - r.top, r.height - h.offsetHeight));
   h.style.transform = y ? `translateY(${y}px)` : '';
 }
@@ -1971,7 +2062,8 @@ function renderGrid(list, groups, ctx) {
     ['chip', 'Operational Test', 130], ['text', 'Duct Width', 90], ['text', 'Duct Height', 90], ['note', 'Inspection Field Notes', 260],
     ['multi', 'Inspection Note - Select', 300], ['multi', 'Suggested Follow-up', 280], ['multi', 'Special Conditions - Inspections', 190],
     ['multi', 'Inspector(s)', 160], ['text', 'Inspection Date', 120],
-  ].filter((c, i) => i === 0 || !hiddenCols().map(norm).includes(norm(c[1]))); // columns the Tech View hides are left out
+  ].filter((c, i) => i === 0 || !hiddenCols().map(norm).includes(norm(c[1]))) // columns the Tech View hides are left out
+   .map((c) => WIDE() ? [c[0], c[1], c[0] === 'pic' ? 150 : c[0] === 'id' ? 190 : c[1] === 'Room/Location' ? 200 : c[2]] : c); // computer: tall rows with big photos, like Airtable
   const linkCols = ((dd && dd.links) || ['Building', 'Floor', 'Damper Type']).map(norm);
   const icon = (kind, name) => kind === 'pic' ? '📎' : kind === 'chip' ? '◉' : kind === 'multi' ? (/inspector/i.test(name) ? '👤' : '☰') : kind === 'note' ? '≡'
     : /date/i.test(name) ? '▦' : linkCols.includes(norm(name)) ? '⇢' : /width|height/i.test(name) ? '#' : 'A';
@@ -2053,7 +2145,10 @@ function renderGrid(list, groups, ctx) {
     });
     return r;
   };
+  const wide = WIDE();
+  $('atPills').innerHTML = groups.some((g) => g.flat) ? '<span class="srt">⇅ Sorted by Inspection Date</span>' : '<span class="grp">▤ Grouped by Operational Test</span>';
   for (const g of groups) {
+    if (wide && g.key === 'all') continue; // on a computer every result group is open, so "All Dampers" would show each damper twice
     if (g.flat) { const b0 = document.createElement('div'); g.items.forEach((n, i) => b0.append(mkRow(n, i))); inner.append(b0); continue; }
     const gh = document.createElement('div'); gh.className = 'ggrp';
     const l = document.createElement('span'); l.className = 'gl'; l.append(document.createTextNode('▸ '));
@@ -2066,10 +2161,12 @@ function renderGrid(list, groups, ctx) {
       if (on && !body.childNodes.length) g.items.forEach((n, i) => body.append(mkRow(n, i)));
       body.hidden = !on;
     };
-    gh.onclick = () => { const on = !gh.classList.contains('open'); if (on) openSet.add(g.key); else openSet.delete(g.key); open(on); };
-    inner.append(gh, body); open(!!$('hSearch').value.trim() || openSet.has(g.key));
+    gh.onclick = () => { const on = !gh.classList.contains('open'); if (on) { openSet.add(g.key); shutSet.delete(g.key); } else { openSet.delete(g.key); shutSet.add(g.key); } open(on); };
+    inner.append(gh, body); open(!!$('hSearch').value.trim() || openSet.has(g.key) || (wide && !shutSet.has(g.key))); // computer: groups start open, like Airtable
   }
   list.append(wrap);
+  if (wide) { const f = document.createElement('div'); f.className = 'atFoot'; const b = document.createElement('button'); b.type = 'button'; b.textContent = '+'; b.title = 'New damper'; b.onclick = () => $('btnNew').click();
+    f.append(b, `${groups.filter((g) => g.flat || g.key !== 'all').reduce((a, g) => a + g.items.length, 0)} dampers`); list.append(f); }
   wrap.scrollLeft = gridX; // stay where you scrolled to when the list refreshes itself
   wrap.addEventListener('scroll', () => { gridX = wrap.scrollLeft; }, { passive: true });
   if (moving) showMoveBar(); // keep the boxes you can drop on marked after a refresh
@@ -2209,6 +2306,7 @@ $('btnNew').onclick = () => openNew();
 // The list of dampers on the first screen (building and floor dropdowns, search, and a marker for entries still waiting)
 let homeSeq = 0, onlyMiss = false;
 let floorMode = (() => { try { return localStorage.getItem('fmode') !== 'grid'; } catch { return true; } })();
+const shutSet = new Set(); // groups closed by the person on a computer (they start open there)
 const openSet = new Set(); // menus opened by the person; they stay open (also after visiting a damper) until the person closes them
 let dateSort = (() => { try { return localStorage.getItem('dsort') || ''; } catch { return ''; } })();
 // Date sort, in the filter boxes above search: any order (grouped by status) / newest first / oldest first
@@ -2310,7 +2408,7 @@ async function renderHome() {
     if (order0) { const dt = dateOf(n); const m = document.createElement('span'); m.className = 'pend'; m.style.color = 'var(--muted)'; m.style.fontWeight = '500'; m.textContent = dt || 'no date'; b.insertBefore(m, b.children[1] || null); }
     return b;
   };
-  if (floorMode) { renderFloor(list, hits, { dd, fillAll, flagged, recs, opOf, waiting, drafts, bv, fv }); $('hCount').textContent = countText(hits.length, all.length); return; }
+  if (floorMode) { $('atPills').textContent = ''; renderFloor(list, hits, { dd, fillAll, flagged, recs, opOf, waiting, drafts, bv, fv }); $('hCount').textContent = countText(hits.length, all.length); return; }
   if (order0) { // one flat list ordered by Inspection Date (dampers with no date go last)
     const sorted = [...hits].sort((a, c) => {
       const x = dateOf(a), y = dateOf(c);
@@ -2366,9 +2464,34 @@ $('btnMU').onclick = async () => {
   location.href = 'markup/#job';
 };
 setFmode();
+// Computer layout (1000px and wider): views list on the left, like the Airtable website
+function WIDE() { return matchMedia('(min-width:1000px)').matches; }
+matchMedia('(min-width:1000px)').addEventListener('change', () => renderHome());
+function renderSide() {
+  const sel = $('mTable'), box = $('atViews'), q = norm($('atFind').value || '');
+  box.textContent = '';
+  const cur = sel.options[sel.selectedIndex];
+  const label = (t) => { const f = document.createDocumentFragment(), g = document.createElement('span'); g.className = 'gi'; g.textContent = '▦'; f.append(g);
+    if (/🟢/u.test(t)) { const d = document.createElement('span'); d.className = 'vdot'; f.append(d); }
+    f.append(t.replace(/🟢/gu, '').replace(/\s+/g, ' ').trim()); return f; };
+  for (const o of sel.options) {
+    if (!o.value || (q && !norm(o.text).includes(q))) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.title = o.text; b.append(label(o.text));
+    if (o === cur) b.className = 'on';
+    b.onclick = () => { if (sel.value === o.value) return; sel.value = o.value; sel.dispatchEvent(new Event('change')); renderSide(); };
+    box.append(b);
+  }
+  $('atVn').textContent = ''; if (cur) $('atVn').append(label(cur.text));
+  $('atMap').hidden = $('btnMap').hidden; $('atMU').hidden = $('btnMU').hidden; $('atMapsSec').hidden = $('atMap').hidden && $('atMU').hidden;
+}
+$('atFind').oninput = renderSide;
+$('atNew').onclick = () => $('btnNew').click();
+$('atMap').onclick = () => $('tabMap').click();
+$('atMU').onclick = () => $('btnMU').click();
 // bottom bar: mirrors the (hidden) top buttons so all the old logic keeps working
 async function updTabs() {
   const tb = $('tabbar'); if (!tb) return;
+  renderSide();
   tb.hidden = !$('projects').hidden;
   $('tabList').classList.toggle('on', floorMode); $('tabTable').classList.toggle('on', !floorMode);
   $('tabMap').classList.toggle('off', $('btnMap').hidden);
@@ -2393,7 +2516,7 @@ $('tabSync').onclick = async () => {
   if (!$('savedCard').hidden) $('savedCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 { let t = 0; const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(updTabs, 50); });
-  for (const id of ['btnMap', 'btnOffline', 'projects', 'count', 'fmode', 'dl']) mo.observe($(id), { attributes: true, childList: true, characterData: true, subtree: true }); }
+  for (const id of ['btnMap', 'btnOffline', 'projects', 'count', 'fmode', 'dl', 'mTable']) mo.observe($(id), { attributes: true, childList: true, characterData: true, subtree: true }); }
 updTabs();
 $('fmode').onclick = () => { floorMode = !floorMode; try { localStorage.setItem('fmode', floorMode ? 'list' : 'grid'); } catch {} setFmode(); renderHome(); };
 $('hIns').onchange = () => renderHome(); $('hBld').onchange = () => { try { localStorage.setItem('sel_bld', $('hBld').value); localStorage.setItem('sel_flr', ''); } catch {} $('hFlr').value = ''; renderHome(); };
@@ -3086,7 +3209,7 @@ $('mTable').onchange = async () => {
   // entries still waiting belong to the current table: send them before switching, or they would go to the wrong one
   if ((!cur || cur.name !== table) && (await allItems()).some((i) => i.status !== 'synced')) { fillMainTable(); toast('Some entries are still waiting to sync. Sync them first, then switch.'); return; }
   saveCfg({ ...c, table, view, idField: '' });
-  fillMainView(); renderHome();
+  fillMainView(); renderHome(); renderSide();
   refreshOptions(true);
 };
 $('mView').onchange = () => {
@@ -3344,7 +3467,7 @@ function drawMaps() {
 function setJobBar() {
   const c = cfg(), o = offMap()[c.base], btn = $('btnOffline');
   { const cur = mapIdx()[c.base]; $('btnMap').hidden = !((cur && cur.items && cur.items.length) || localMaps().length); }
-  $('jobName').textContent = jobName(c.base);
+  $('jobName').textContent = jobName(c.base); $('hdJob').lastChild.textContent = jobName(c.base);
   btn.textContent = !o ? '⬇ Offline' : o.mode === 'today' ? '✓ Today' : '✓ Kept';
   btn.classList.toggle('on', !!o);
 }
