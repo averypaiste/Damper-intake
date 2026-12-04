@@ -6,7 +6,7 @@ How the app at https://averypaiste.github.io/Damper-intake/beta/ should look and
 
 - **Techs in the field**, on a phone, often with gloves, bad light and no signal. Big tap targets, few steps, nothing that needs typing if a tap will do.
 - **Managers / office**, on a computer or tablet, who want to see a lot at once (Manager view table).
-- The look follows the **Airtable mobile app**, because that is what the techs already know. When in doubt, do what Airtable does.
+- On phones the look follows the **Airtable mobile app**. On computers (1000px and wider) it follows the **Airtable website** (Avery's choice, 2026-12-04). When in doubt, do what Airtable does.
 
 ## Colors
 
@@ -61,6 +61,16 @@ This is the most important rule: **a choice looks exactly like it does in Airtab
 - **Phone first**: the content is 640px wide max. On a computer or tablet (760px and wider) it uses the room: wide table, wider damper page (880–1000px), centered pick-list sheet. Never leave a big screen looking like a shrunken phone.
 - **Manager view table**: Airtable grid style. Damper ID stays pinned on the left, and the column-name row stays pinned at the top while scrolling down. Grouped by Operational Test, with counts.
 - **Jobs page**: one box per job, with a colored square for its type (D blue, Dr purple, AC teal, R orange). Tapping anywhere on the box opens the job right away. ☆ pins it and ⬇ saves it on the phone.
+
+## Computer layout (1000px and wider)
+
+Looks like the Airtable website. The code is the `Computer layout 2026-12` block at the end of the `<style>` plus `WIDE()` and `renderSide()`. Phones don't change.
+
+- **Top bar:** ‹ back to jobs, a teal square with the job name, then the message, settings and help buttons.
+- **Tabs across the top:** the bottom bar's buttons (Tech view · Manager view · Map · Saved · Synced) become a row of tabs on a light teal strip under the top bar. The selected tab is white.
+- **Views sidebar on the left (260px):** + New damper, Find a view, every view from the view menu (green dot for 🟢 views), then Maps (Drawings, Markup).
+- **Toolbar over the table:** the view name, the filter menus, search, and a "Grouped by Operational Test" (purple) or "Sorted by Inspection Date" (orange) pill.
+- **Table:** extra-tall rows (132px) with big photo thumbnails (150px columns). Every result group starts open, with a small uppercase OPERATIONAL TEST label, the result oval and a count. The "All Dampers" group is left out. A 24px light gray band separates groups. A footer has + and the damper count.
 
 ## Buttons and taps
 
