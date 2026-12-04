@@ -1,5 +1,5 @@
 // Keeps the app available offline. Online: always fetch the newest files. Offline: use the saved copy.
-const CACHE = 'beta-v34';
+const CACHE = 'beta-v35';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'pdfjs/pdf.min.js', 'pdfjs/pdf.worker.min.js', 'markup/', 'markup/index.html', 'markup/markup-engine.js', 'markup/pdf-lib.min.js'];
 
 self.addEventListener('install', (e) => {
