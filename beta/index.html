@@ -1011,7 +1011,7 @@ const job = {
     return rev;
   },
 };
-const APP_VERSION = '2026-12-03-a (test copy)';
+const APP_VERSION = '2026-12-04-a (test copy)';
 try { document.getElementById('verFoot').textContent = 'Damper Inspection · version ' + APP_VERSION; } catch {}
 let quietRetry = false;
 function report(msg, manual) {
@@ -2994,10 +2994,13 @@ function fillMainView() {
 const SURVEY_TABLE = 'Damper Survey';
 const EXTRA_VIEWS = ['AVERY APP TESTING'];
 const surveyTable = () => getSchema().find((t) => norm(t.name) === norm(SURVEY_TABLE)) || getSchema().find((t) => norm(t.name).includes(norm(SURVEY_TABLE)));
+// Views named with a date (e.g. "12/4/2026", a day's work list) are shown too, wherever they sit in the table.
+const isDateView = (v) => /\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/.test(v.name);
 function techViews(t) {
-  const vs = (t && t.views) || [], isTech = (v) => /tech/i.test(v.name) || EXTRA_VIEWS.some((n) => norm(n) === norm(v.name));
-  const i = vs.findIndex((v) => /tech/i.test(v.name)); if (i < 0) return [];
-  const out = []; for (let j = i; j < vs.length && isTech(vs[j]); j++) out.push(vs[j]);
+  const vs = (t && t.views) || [], isTech = (v) => /tech/i.test(v.name) || EXTRA_VIEWS.some((n) => norm(n) === norm(v.name)) || isDateView(v);
+  const i = vs.findIndex((v) => /tech/i.test(v.name));
+  const out = []; if (i >= 0) for (let j = i; j < vs.length && isTech(vs[j]); j++) out.push(vs[j]);
+  for (const v of vs) if (!out.includes(v) && (isDateView(v) || EXTRA_VIEWS.some((n) => norm(n) === norm(v.name)))) out.push(v);
   return out;
 }
 function fillMainTable() {
