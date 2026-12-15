@@ -156,6 +156,7 @@
     <div class="lbl">Size</div>
     <button class="sb" id="smBtn" type="button">− Smaller</button>
     <button class="sb" id="lgBtn" type="button">+ Bigger</button>
+    <button class="sb" id="sameBtn" type="button">▣ All this size</button>
     <button class="sb del" id="delBtn" type="button" style="margin-left:auto">🗑 Delete</button>
   </div>
 </div>
@@ -180,7 +181,7 @@
 <script src="markup-engine.js"></script>
 <script>
 'use strict';
-const APP_VERSION = '2026-11-21-b';
+const APP_VERSION = '2026-12-15-a';
 const $ = (id) => document.getElementById(id);
 $('verFoot').textContent = 'Markup v' + APP_VERSION;
 $('ver').textContent = 'Version ' + APP_VERSION + ' · works offline once opened · nothing is uploaded';
@@ -440,7 +441,14 @@ function resize() {
 }
 new ResizeObserver(() => { if (!S.page) return; const oc = { x: cw / 2, y: ch / 2 }; const p = toPage(oc.x, oc.y); resize(); S.view.tx = cw / 2 - p.x * S.view.k; S.view.ty = ch / 2 - p.y * S.view.k; clampView(); draw(); queueDetail(); }).observe($('stage'));
 
-function hit(px, py) { return MarkupEngine.hit(S.marks, px, py, S.view.k); }
+function hit(px, py) { return grip(px, py) || MarkupEngine.hit(S.marks, px, py, S.view.k); }
+// The blue dot on the bottom-right corner of the picked label: drag it to make the box wider, narrower, taller or shorter.
+function gripAt(m) { const L = layout(m); return { x: m.bx + L.w, y: m.by + L.h }; }
+function grip(px, py) {
+  const m = S.sel; if (!m || !S.marks.includes(m)) return null;
+  const c = gripAt(m), r = 22 / S.view.k;
+  return Math.hypot(px - c.x, py - c.y) <= r ? { m, part: 'size' } : null;
+}
 
 
 /* ---------- drawing the screen ---------- */
@@ -460,6 +468,11 @@ function paint() {
   }
   ctx.setTransform(v.k * dpr, 0, 0, v.k * dpr, v.tx * dpr, v.ty * dpr);
   for (const m of S.marks) drawMark(ctx, m, m === S.sel);
+  if (S.sel && S.marks.includes(S.sel)) {
+    const c = gripAt(S.sel), k = v.k;
+    ctx.beginPath(); ctx.arc(c.x, c.y, 10 / k, 0, Math.PI * 2);
+    ctx.fillStyle = '#166ee1'; ctx.fill(); ctx.lineWidth = 3 / k; ctx.strokeStyle = '#fff'; ctx.stroke();
+  }
 }
 // After you stop moving, redraw just the visible part of the PDF sharply.
 function cancelDetail() { clearTimeout(S.detailTimer); if (S.detailTask) { try { S.detailTask.cancel(); } catch (e) {} S.detailTask = null; } }
@@ -517,8 +530,8 @@ cv.addEventListener('pointermove', (e) => {
   if (!g.moved) { g.moved = true; if (g.hit) { g.snap = snapshot(); pushUndo(); select(g.hit.m); } }
   if (g.hit) {
     const m = g.hit.m, k = S.view.k;
-    if (g.hit.part === 'box') { m.bx += dx / k; m.by += dy / k; } else { m.x += dx / k; m.y += dy / k; }
-    edgePan();
+    if (g.hit.part === 'size') { const q = toPage(p.x, p.y); m.fw = Math.max(1, q.x - m.bx); m.fh = Math.max(1, q.y - m.by); m.own = true; }
+    else { if (g.hit.part === 'box') { m.bx += dx / k; m.by += dy / k; } else { m.x += dx / k; m.y += dy / k; } edgePan(); }
   } else { S.view.tx += dx; S.view.ty += dy; clampView(); cancelDetail(); }
   g.last = p; draw();
 });
@@ -550,7 +563,8 @@ function endPtr(e) {
   if (e.type === 'pointercancel') { draw(); queueDetail(); return; }
   if (!gg.moved) tap(p);
   else if (gg.hit && !gg.pinch) { // keep the whole label and the spot on the page, so nothing is cut off when saved
-    const m = gg.hit.m, L = layout(m);
+    const m = gg.hit.m; if (gg.hit.part === 'size') { const L0 = layout(m); m.fw = L0.w; m.fh = L0.h; }
+    const L = layout(m);
     m.bx = Math.max(0, Math.min(S.W - L.w, m.bx)); m.by = Math.max(0, Math.min(S.H - L.h, m.by));
     m.x = Math.max(0, Math.min(S.W, m.x)); m.y = Math.max(0, Math.min(S.H, m.y));
     persist();
@@ -578,7 +592,7 @@ function addMark(q) {
   pushUndo();
   const s = (Math.max(0.62, Math.min(1, cw / 560)) * S.sizeMul) / S.view.k;
   const m = { id, note: '', color: S.color, ink: S.ink, style: S.style, x: q.x, y: q.y, bx: 0, by: 0, s };
-  const tidied = S.marks.find((o) => o.fw && (o.style || 'circle') === S.style); // after "Tidy labels", new labels match that size
+  const tidied = S.marks.find((o) => o.fw && !o.own && (o.style || 'circle') === S.style); // after "Tidy labels", new labels match that size
   if (tidied) { m.s = tidied.s; m.fw = tidied.fw; m.fh = tidied.fh; }
   const L = layout(m), gap = 70 * m.s;
   // put the box above the spot if there is room on screen, otherwise below; keep it on the page
@@ -592,6 +606,7 @@ function addMark(q) {
   persist(); draw();
 }
 function select(m) {
+  if (m && m !== S.sel) hint('Drag the blue dot on the corner to change the box size'); else if (!m) hint('');
   S.sel = m; syncPanel(); draw();
 }
 function syncPanel() {
@@ -650,6 +665,13 @@ function resizeSel(f) {
   m.s *= f; if (m.fw) { m.fw *= f; m.fh *= f; } const L1 = layout(m); m.bx = cx - L1.w / 2; m.by = cy - L1.h / 2;
   S.sizeMul = Math.max(0.4, Math.min(3, S.sizeMul * f)); persist(); draw();
 }
+$('sameBtn').onclick = () => { // every label on this page in the same style gets the picked label's box size (a box never gets smaller than its text)
+  const m = S.sel; if (!m) return; const L = layout(m), st = m.style || 'circle';
+  const list = S.marks.filter((o) => o !== m && (o.style || 'circle') === st); if (!list.length) { toast('No other labels on this page'); return; }
+  pushUndo();
+  for (const o of list) { const L0 = layout(o), cx = o.bx + L0.w / 2, cy = o.by + L0.h / 2; o.s = m.s; o.fw = L.w; o.fh = L.h; o.own = m.own; const L1 = layout(o); o.bx = cx - L1.w / 2; o.by = cy - L1.h / 2; }
+  toast(list.length + ' label' + (list.length > 1 ? 's' : '') + ' set to this size'); persist(); draw();
+};
 $('smBtn').onclick = () => resizeSel(1 / 1.15); $('lgBtn').onclick = () => resizeSel(1.15);
 
 /* ---------- tidy labels (the placing itself is in markup-engine.js) ---------- */

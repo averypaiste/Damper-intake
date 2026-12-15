@@ -38,7 +38,7 @@ function layout(m) {
   const lines = [];
   if (m.note) {
     mctx.font = nfs + 'px ' + FONT;
-    const maxW = Math.max(w, 150 * s) - pad * 2;
+    const maxW = (m.fw ? Math.max(m.fw, w) : Math.max(w, 150 * s)) - pad * 2; // a box sized by hand wraps its note to fit
     let cur = '';
     for (const word of String(m.note).split(/\s+/)) {
       const t = cur ? cur + ' ' + word : word;
@@ -164,7 +164,7 @@ function tidy(ms, { W: PW, H: PH, dark = () => 0 }) { // moves the labels in ms;
   for (const st of ['line', 'circle']) {
     const grp = ms.filter((m) => (m.style === 'line' ? 'line' : 'circle') === st); if (!grp.length) continue;
     let W = 0, H = 0;
-    for (const m of grp) { m.s = s; delete m.fw; delete m.fh; const L = layout(m); W = Math.max(W, L.w); H = Math.max(H, L.h); }
+    for (const m of grp) { m.s = s; delete m.fw; delete m.fh; delete m.own; const L = layout(m); W = Math.max(W, L.w); H = Math.max(H, L.h); }
     for (const m of grp) { m.fw = W; m.fh = H; }
   }
   // 2. place the boxes, the most crowded spots first so they get the closest places
