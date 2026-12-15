@@ -27,8 +27,9 @@
   .panel { flex: none; background: var(--card); border-top: 1px solid var(--line); padding: 8px max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 8px; }
   .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; flex: none; width: 74px; }
-  .panel input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
-  .panel input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .panel input[type=text], .panel textarea { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  .panel textarea { resize: none; line-height: 1.3; max-height: 7.2em; overflow-y: auto; }
+  .panel input[type=text]:focus, .panel textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   #idIn { font-weight: 700; }
   .chips { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; padding: 2px; }
   .chip { flex: none; border: 2px solid #000; border-radius: 6px; padding: 6px 10px; font-size: 13px; font-weight: 700; color: #000; opacity: .55; }
@@ -150,7 +151,7 @@
   </div>
   <div class="row" id="editRow" hidden>
     <div class="lbl">Note</div>
-    <input type="text" id="noteIn" autocomplete="off" placeholder="Optional note in the box" enterkeyhint="done">
+    <textarea id="noteIn" rows="1" autocomplete="off" placeholder="Optional note in the box (Return = new line)"></textarea>
   </div>
   <div class="row" id="editRow2" hidden>
     <div class="lbl">Size</div>
@@ -181,7 +182,7 @@
 <script src="markup-engine.js"></script>
 <script>
 'use strict';
-const APP_VERSION = '2026-12-15-b';
+const APP_VERSION = '2026-12-15-c';
 const $ = (id) => document.getElementById(id);
 $('verFoot').textContent = 'Markup v' + APP_VERSION;
 $('ver').textContent = 'Version ' + APP_VERSION + ' · works offline once opened · nothing is uploaded';
@@ -614,7 +615,7 @@ function syncPanel() {
   $('modeLbl').textContent = m ? 'Editing' : 'Next ID';
   $('idIn').value = m ? m.id : S.nextId;
   $('noteIn').value = m ? (m.note || '') : '';
-  $('editRow').hidden = $('editRow2').hidden = $('doneBtn').hidden = !m; $('keepBtn').hidden = !!m; syncKeep();
+  $('editRow').hidden = $('editRow2').hidden = $('doneBtn').hidden = !m; growNote(); $('keepBtn').hidden = !!m; syncKeep();
   const cur = m ? m.color : S.color;
   [...$('chips').children].forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
   const ik = m ? (m.ink || 'black') : S.ink;
@@ -654,9 +655,10 @@ function typed(field, el) {
   persist();
 }
 $('idIn').oninput = () => typed('id', $('idIn'));
-$('noteIn').oninput = () => typed('note', $('noteIn'));
+function growNote() { const el = $('noteIn'); el.style.height = 'auto'; if (!el.scrollHeight) { el.style.height = ''; return; } el.style.height = el.scrollHeight + 2 + 'px'; }
+$('noteIn').oninput = () => { growNote(); typed('note', $('noteIn')); };
 $('idIn').onblur = $('noteIn').onblur = () => { typing = false; };
-$('idIn').onkeydown = $('noteIn').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
+$('idIn').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
 $('doneBtn').onclick = () => select(null);
 $('delBtn').onclick = () => { if (!S.sel) return; pushUndo(); S.marks = S.marks.filter((x) => x !== S.sel); S.sel = null; syncPanel(); persist(); draw(); };
 function resizeSel(f) {
