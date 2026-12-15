@@ -33,7 +33,9 @@ const isLine = (m) => m.style === 'line'; // small label + thin line + square on
 function layout(m) {
   const s = m.s, line = isLine(m), pad = (line ? 7 : 6) * s, fs = (line ? 20 : 25) * s, nfs = (line ? 16 : 19) * s, lh = nfs * 1.2;
   mctx.font = 'bold ' + fs + 'px ' + FONT;
-  const idW = mctx.measureText(m.id || ' ').width;
+  // Return in the ID starts a new line: every line is bold, the same size, and lined up
+  const idLines = String(m.id || '').replace(/\s+$/, '').split('\n'); if (!idLines[0] && idLines.length === 1) idLines[0] = ' ';
+  const idLh = fs * 1.22, idW = Math.max(...idLines.map((t) => mctx.measureText(t || ' ').width));
   let w = line ? idW + pad * 2 : Math.max(205 * s, idW + pad * 2 + 4 * s);
   const lines = [];
   if (m.note) {
@@ -50,14 +52,15 @@ function layout(m) {
     }
     for (const l of lines) w = Math.max(w, mctx.measureText(l).width + pad * 2);
   }
-  let top = (line ? 4 : 5) * s, noteY = top + fs * 1.22;
+  let top = (line ? 4 : 5) * s, noteY = top + idLh * idLines.length;
   let h = line ? noteY + lines.length * lh + (lines.length ? 4 : 1) * s : Math.max(100 * s, noteY + lines.length * lh + pad);
   // "Tidy labels" gives every label on the page the same box size; the text is centered in it
   let idX = pad;
-  if (m.fw && m.fw > w) { w = m.fw; if (line) idX = (w - idW) / 2; }
+  const textW = Math.max(idW, ...lines.map((l) => mctx.measureText(l).width)); // measured in the note font; close enough for centering
+  if (m.fw && m.fw > w) { w = m.fw; if (line) idX = Math.max(pad, (w - Math.max(idW, lines.length ? textW : 0)) / 2); }
   if (m.fh && m.fh > h) { const d = (m.fh - h) / 2; top += d; noteY += d; h = m.fh; }
   const r = line ? 9 * s : 0;
-  return { w, h, lines, rx: line ? r : 36 * s, ry: line ? r : 26 * s, pad, fs, nfs, lh, top, noteY, line, idX };
+  return { w, h, lines, idLines, idLh, rx: line ? r : 36 * s, ry: line ? r : 26 * s, pad, fs, nfs, lh, top, noteY, line, idX };
 }
 function leader(m, L) {
   const s = m.s, cx = m.bx + L.w / 2, cy = m.by + L.h / 2, dx = m.x - cx, dy = m.y - cy;
@@ -94,9 +97,9 @@ function drawMark(c, m, selected) {
   c.fillStyle = fill; c.strokeStyle = ink; c.lineWidth = (L.line ? (bold ? 2.6 : 2) : 3) * s; c.lineCap = 'butt';
   c.beginPath(); c.rect(m.bx, m.by, L.w, L.h); c.fill(); c.stroke();
   c.fillStyle = '#000'; c.textBaseline = 'top'; c.textAlign = 'left';
-  c.font = 'bold ' + L.fs + 'px ' + FONT; c.fillText(m.id || '', m.bx + L.idX, m.by + L.top);
+  c.font = 'bold ' + L.fs + 'px ' + FONT; L.idLines.forEach((t, i) => c.fillText(t, m.bx + L.idX, m.by + L.top + i * L.idLh));
   c.font = L.nfs + 'px ' + FONT;
-  L.lines.forEach((l, i) => c.fillText(l, m.bx + L.pad, m.by + L.noteY + i * L.lh));
+  L.lines.forEach((l, i) => c.fillText(l, m.bx + L.idX, m.by + L.noteY + i * L.lh));
   if (selected) {
     c.save(); c.strokeStyle = '#166ee1'; c.lineWidth = 2.5 * s; c.setLineDash([8 * s, 6 * s]);
     c.strokeRect(m.bx - 6 * s, m.by - 6 * s, L.w + 12 * s, L.h + 12 * s);
@@ -114,7 +117,8 @@ function hit(marks, px, py, k) { // the label or spot under a point (page units)
   }
   return null;
 }
-function bump(id) { // FSD-1-12 -> FSD-1-13, keeps leading zeros
+function bump(id) { // FSD-1-12 -> FSD-1-13, keeps leading zeros; for several lines, the one after the last line
+  id = String(id).split('\n').map((t) => t.trim()).filter(Boolean).pop() || '';
   const m = /^(.*?)(\d+)(\D*)$/.exec(id); if (!m) return id;
   const n = String(parseInt(m[2], 10) + 1); return m[1] + n.padStart(m[2].length, '0') + m[3];
 }
@@ -169,7 +173,9 @@ function tidy(ms, { W: PW, H: PH, dark = () => 0 }) { // moves the labels in ms;
     const grp = ms.filter((m) => (m.style === 'line' ? 'line' : 'circle') === st); if (!grp.length) continue;
     let W = 0, H = 0;
     const auto = grp.filter((m) => !(m.own && m.fw));
-    for (const m of auto) { m.s = s; delete m.fw; delete m.fh; delete m.own; const L = layout(Object.assign({}, m, { note: '' })); W = Math.max(W, L.w); H = Math.max(H, L.h); }
+    for (const m of auto) { m.s = s; delete m.fw; delete m.fh; delete m.own; }
+    const one = auto.filter((m) => !/\n\S/.test(String(m.id || '').trim())); // a label listing several IDs grows only itself
+    for (const m of one.length ? one : auto) { const L = layout(Object.assign({}, m, { note: '' })); W = Math.max(W, L.w); H = Math.max(H, L.h); }
     for (const m of auto) { m.fw = W; m.fh = H; }
   }
   // 2. place the boxes, the most crowded spots first so they get the closest places

@@ -134,7 +134,7 @@
 <div class="panel" id="panel" hidden>
   <div class="row">
     <div class="lbl" id="modeLbl">Next ID</div>
-    <input type="text" id="idIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FSD-1-12" enterkeyhint="done">
+    <textarea id="idIn" rows="1" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FSD-1-12 (Return = new line)"></textarea>
     <button class="sb done" id="doneBtn" type="button" hidden>Done</button>
     <button class="sb keep" id="keepBtn" type="button">💾 Save page</button>
   </div>
@@ -164,6 +164,18 @@
   </div>
 </div>
 
+<div class="sheet" id="askSheet" hidden>
+  <div class="box">
+    <h3>Move the Note text into the ID?</h3>
+    <small id="askInfo"></small>
+    <div class="btns">
+      <button type="button" class="pri" id="askMove">Move it and tidy</button>
+      <button type="button" id="askKeep">Leave notes, just tidy</button>
+      <button type="button" id="askCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="sheet" hidden>
   <div class="box">
     <h3>Export</h3>
@@ -184,7 +196,7 @@
 <script src="markup-engine.js"></script>
 <script>
 'use strict';
-const APP_VERSION = '2026-12-15-d';
+const APP_VERSION = '2026-12-15-e';
 const $ = (id) => document.getElementById(id);
 $('verFoot').textContent = 'Markup v' + APP_VERSION;
 $('ver').textContent = 'Version ' + APP_VERSION + ' · works offline once opened · nothing is uploaded';
@@ -590,7 +602,7 @@ function restore(j) { const o = JSON.parse(j); S.marks = o.marks; S.nextId = o.n
 function pushUndo() { S.undo.push(snapshot()); if (S.undo.length > 60) S.undo.shift(); $('undoBtn').disabled = false; }
 $('undoBtn').onclick = () => { const j = S.undo.pop(); if (!j) return; restore(j); $('undoBtn').disabled = !S.undo.length; syncPanel(); persist(); draw(); };
 function addMark(q) {
-  const id = ($('idIn').value || '').trim();
+  const id = ($('idIn').value || '').replace(/[ \t]+$/gm, '').trim();
   if (!id) { toast('Type the damper ID first'); $('idIn').focus(); return; }
   pushUndo();
   const s = (Math.max(0.62, Math.min(1, cw / 560)) * S.sizeMul) / S.view.k;
@@ -604,7 +616,7 @@ function addMark(q) {
   m.bx = q.x - L.w / 2 + 40 * s;
   m.bx = Math.max(2 * s, Math.min(S.W - L.w - 2 * s, m.bx)); m.by = Math.max(2 * s, Math.min(S.H - L.h - 2 * s, m.by));
   S.marks.push(m);
-  S.nextId = bump(id); $('idIn').value = S.nextId;
+  S.nextId = bump(id); $('idIn').value = S.nextId; growNote();
   hint(S.marks.length === 1 ? 'Drag the label out to the side. Hold it at the screen edge to keep going. Tap it to change it.' : '');
   persist(); draw();
 }
@@ -656,11 +668,11 @@ function typed(field, el) {
   else if (field === 'id') S.nextId = el.value;
   persist();
 }
-$('idIn').oninput = () => typed('id', $('idIn'));
-function growNote() { const el = $('noteIn'); el.style.height = 'auto'; if (!el.scrollHeight) { el.style.height = ''; return; } el.style.height = el.scrollHeight + 2 + 'px'; }
+$('idIn').oninput = () => { growNote(); typed('id', $('idIn')); };
+function growNote() { growBox($('idIn')); growBox($('noteIn')); }
+function growBox(el) { el.style.height = 'auto'; if (!el.scrollHeight) { el.style.height = ''; return; } el.style.height = el.scrollHeight + 2 + 'px'; }
 $('noteIn').oninput = () => { growNote(); typed('note', $('noteIn')); };
 $('idIn').onblur = $('noteIn').onblur = () => { typing = false; };
-$('idIn').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
 $('doneBtn').onclick = () => select(null);
 $('delBtn').onclick = () => { if (!S.sel) return; pushUndo(); S.marks = S.marks.filter((x) => x !== S.sel); S.sel = null; syncPanel(); persist(); draw(); };
 function resizeSel(f) {
@@ -679,15 +691,26 @@ $('sameBtn').onclick = () => { // every label on this page in the same style get
 $('smBtn').onclick = () => resizeSel(1 / 1.15); $('lgBtn').onclick = () => resizeSel(1.15);
 
 /* ---------- tidy labels (the placing itself is in markup-engine.js) ---------- */
-function tidy() {
+function tidy(how) { // how: 'move' = Note text goes into the ID first, 'keep' = notes stay; nothing = ask when a label has a note
   const ms = S.marks;
   if (!ms.length) { toast('Add some labels first, then tap Tidy labels'); return; }
+  const noted = ms.filter((m) => String(m.note || '').trim());
+  if (!how && noted.length) {
+    $('askInfo').textContent = noted.length + ' label' + (noted.length > 1 ? 's have' : ' has') + ' text in the Note box (' + noted.slice(0, 3).map((m) => String(m.id || '').split('\n')[0] || 'no ID').join(', ') + (noted.length > 3 ? ', …' : '') + '). Note text is smaller and not bold. Move it into the ID so every line is the same bold font and lined up? Undo puts it all back.';
+    $('askSheet').hidden = false; return;
+  }
   pushUndo(); S.sel = null;
+  if (how === 'move') for (const m of noted) { // keep the lines as they show in the box now
+    const L = layout(m); m.id = [String(m.id || '').trim(), ...L.lines.map((l) => l.trim())].filter(Boolean).join('\n'); m.note = '';
+  }
   MarkupEngine.tidy(ms, { W: S.W, H: S.H, dark: MarkupEngine.darkness(S.base, S.W, S.H) });
   syncPanel(); persist(); draw();
   toast('Tidied ' + ms.length + ' label' + (ms.length > 1 ? 's' : '') + '. Tap Undo to put them back.');
 }
-$('tidyBtn').onclick = tidy;
+$('tidyBtn').onclick = () => tidy();
+$('askMove').onclick = () => { $('askSheet').hidden = true; tidy('move'); };
+$('askKeep').onclick = () => { $('askSheet').hidden = true; tidy('keep'); };
+$('askCancel').onclick = () => { $('askSheet').hidden = true; };
 
 /* ---------- saving the picture ---------- */
 let outBlob = null, outMode = 'view';

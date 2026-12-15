@@ -13,6 +13,7 @@ Small browser checks (Playwright). Each prints GREEN or RED. None of them touch 
    - `node tests/damper-save.js new` : a new damper is created with what was typed.
    - `node tests/airtable-read.js` : a 250-damper job read 100 at a time, with one "slow down" reply, shows every damper.
    - `node tests/job-screens.js` : building and floor filters, linked notes shown by name, the missing-info box and the result pill.
+   - `node tests/markup-id-lines.js` : Return in the ID field lists several IDs in one bold label; Tidy asks before moving Note text into the ID.
    - `node tests/markup-note-lines.js` : pressing Return in a label's note starts a new line in the box.
    - `node tests/markup-resize.js` : Tidy labels gives plain labels a small box and keeps hand-sized boxes; dragging the blue corner dot of a picked label resizes its box (a note rewraps to fit), and "All this size" copies that size to the other labels.
    - `node tests/markup-engine.js [url]` : puts labels on a page, tidies them, exports a picture and a PDF, and prints a fingerprint of the picture (the same fingerprint before and after a change = the same drawing).

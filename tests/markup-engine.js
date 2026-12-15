@@ -15,7 +15,7 @@ const crypto = require('crypto');
     S.marks = []; $('idIn').value = 'FSD-1-12';
     for (const [x, y] of [[300, 200], [320, 210], [100, 300]]) addMark({ x, y });
     S.marks[1].style = 'circle'; S.marks[2].color = 'green'; S.marks[2].ink = 'red'; S.marks[2].note = 'Passed, new link';
-    tidy();
+    tidy('keep');
     const o = await buildOut('page');
     const buf = new Uint8Array(await o.blob.arrayBuffer());
     const pdf = await buildPdf('marked');
