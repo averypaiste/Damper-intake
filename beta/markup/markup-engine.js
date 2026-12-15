@@ -38,7 +38,7 @@ function layout(m) {
   const lines = [];
   if (m.note) {
     mctx.font = nfs + 'px ' + FONT;
-    const maxW = (m.fw ? Math.max(m.fw, w) : Math.max(w, 150 * s)) - pad * 2; // a box sized by hand wraps its note to fit
+    const maxW = (m.own && m.fw ? Math.max(m.fw, w) : Math.max(w, 150 * s, m.fw || 0)) - pad * 2; // a box sized by hand wraps its note to fit
     let cur = '';
     for (const word of String(m.note).split(/\s+/)) {
       const t = cur ? cur + ' ' + word : word;
@@ -159,13 +159,15 @@ function segHitsRect(a, b, r) {
   return false;
 }
 function tidy(ms, { W: PW, H: PH, dark = () => 0 }) { // moves the labels in ms; PW x PH = page size
-  // 1. same size: the middle size of the labels on this page, and one box size that fits the longest ID
+  // 1. same size: the middle size of the labels on this page, and one small box that fits the longest ID.
+  //    A label with a note grows to fit it; a box sized by hand (blue corner dot) keeps its size.
   const ss = ms.map((m) => m.s).sort((a, b) => a - b), s = ss[Math.floor(ss.length / 2)];
   for (const st of ['line', 'circle']) {
     const grp = ms.filter((m) => (m.style === 'line' ? 'line' : 'circle') === st); if (!grp.length) continue;
     let W = 0, H = 0;
-    for (const m of grp) { m.s = s; delete m.fw; delete m.fh; delete m.own; const L = layout(m); W = Math.max(W, L.w); H = Math.max(H, L.h); }
-    for (const m of grp) { m.fw = W; m.fh = H; }
+    const auto = grp.filter((m) => !(m.own && m.fw));
+    for (const m of auto) { m.s = s; delete m.fw; delete m.fh; delete m.own; const L = layout(Object.assign({}, m, { note: '' })); W = Math.max(W, L.w); H = Math.max(H, L.h); }
+    for (const m of auto) { m.fw = W; m.fh = H; }
   }
   // 2. place the boxes, the most crowded spots first so they get the closest places
   const info = ms.map((m) => { const L = layout(m); return { m, L, spot: { x0: m.x - L.rx, y0: m.y - L.ry, x1: m.x + L.rx, y1: m.y + L.ry } }; });
