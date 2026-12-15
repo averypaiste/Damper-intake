@@ -13,7 +13,7 @@ Small browser checks (Playwright). Each prints GREEN or RED. None of them touch 
    - `node tests/damper-save.js new` : a new damper is created with what was typed.
    - `node tests/airtable-read.js` : a 250-damper job read 100 at a time, with one "slow down" reply, shows every damper.
    - `node tests/job-screens.js` : building and floor filters, linked notes shown by name, the missing-info box and the result pill.
-   - `node tests/markup-resize.js` : dragging the blue corner dot of a picked label resizes its box (a note rewraps to fit), and "All this size" copies that size to the other labels.
+   - `node tests/markup-resize.js` : Tidy labels gives plain labels a small box and keeps hand-sized boxes; dragging the blue corner dot of a picked label resizes its box (a note rewraps to fit), and "All this size" copies that size to the other labels.
    - `node tests/markup-engine.js [url]` : puts labels on a page, tidies them, exports a picture and a PDF, and prints a fingerprint of the picture (the same fingerprint before and after a change = the same drawing).
    - `node tests/location-pic.js` : Location Pic "Mark on map" draws the label and adds the picture (saves location-pic.png to look at).
    - `node tests/old-maps.js` : a map drawn with the old Map maker still shows up and opens in Markup.
