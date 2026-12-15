@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   await p.evaluate(() => {
     $('pages').hidden = true; S.marks = []; $('idIn').value = 'G.13-100'; addMark({ x: 150, y: 250 }); addMark({ x: 420, y: 300 });
     S.marks[1].note = 'G.13-62 G.13-63 G.13-64 G.13-65 G.13-66 G.13-67 G.13-68 G.13-69';
-    tidy(); select(S.marks[0]); draw();
+    tidy('keep'); select(S.marks[0]); draw();
   });
   await p.waitForTimeout(200);
   const before = await p.evaluate(() => { const L = layout(S.marks[0]); return { w: L.w, h: L.h }; });
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
     addMark({ x: 150, y: 250 }); addMark({ x: 420, y: 300 }); addMark({ x: 300, y: 120 }); addMark({ x: 500, y: 100 });
     S.marks[1].note = 'G.13-62 G.13-63 G.13-64 G.13-65 G.13-66 G.13-67 G.13-68 G.13-69';
     const m3 = S.marks[3]; m3.fw = 220; m3.fh = 90; m3.own = true;
-    tidy(); const sz = S.marks.map((m) => { const L = layout(m); return [Math.round(L.w), Math.round(L.h)]; });
+    tidy('keep'); const sz = S.marks.map((m) => { const L = layout(m); return [Math.round(L.w), Math.round(L.h)]; });
     const idOnly = layout(Object.assign({}, S.marks[0], { fw: 0, fh: 0 }));
     return { sz, idW: Math.round(idOnly.w), idH: Math.round(idOnly.h) };
   });
