@@ -39,12 +39,15 @@ function layout(m) {
   if (m.note) {
     mctx.font = nfs + 'px ' + FONT;
     const maxW = (m.own && m.fw ? Math.max(m.fw, w) : Math.max(w, 150 * s, m.fw || 0)) - pad * 2; // a box sized by hand wraps its note to fit
-    let cur = '';
-    for (const word of String(m.note).split(/\s+/)) {
-      const t = cur ? cur + ' ' + word : word;
-      if (cur && mctx.measureText(t).width > maxW) { lines.push(cur); cur = word; } else cur = t;
+    // Return in the note starts a new line; long lines wrap to the box
+    for (const para of String(m.note).replace(/\s+$/, '').split('\n')) {
+      let cur = '';
+      for (const word of para.split(/\s+/).filter(Boolean)) {
+        const t = cur ? cur + ' ' + word : word;
+        if (cur && mctx.measureText(t).width > maxW) { lines.push(cur); cur = word; } else cur = t;
+      }
+      lines.push(cur);
     }
-    if (cur) lines.push(cur);
     for (const l of lines) w = Math.max(w, mctx.measureText(l).width + pad * 2);
   }
   let top = (line ? 4 : 5) * s, noteY = top + fs * 1.22;
