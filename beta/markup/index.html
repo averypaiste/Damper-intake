@@ -37,6 +37,8 @@
   .chip.st { background: #fff; border-width: 1px; border-color: var(--line); }
   .sb { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 12px; font-weight: 600; flex: none; }
   .sb.del { color: #b42318; border-color: #f3c1bc; }
+  #editRow2 { flex-wrap: wrap; row-gap: 6px; } /* the size buttons and Delete go onto a second line instead of off the screen */
+  #editRow2 .lbl { align-self: center; }
   .sb.tidy { flex: none; background: #fff7e0; border-color: #f0c64a; }
   .chip.ink { background: #fff; border-width: 1px; border-color: var(--line); display: flex; align-items: center; gap: 6px; }
   .chip.ink i { display: inline-block; width: 22px; height: 4px; border-radius: 2px; }
@@ -151,7 +153,7 @@
   </div>
   <div class="row" id="editRow" hidden>
     <div class="lbl">Note</div>
-    <textarea id="noteIn" rows="1" autocomplete="off" placeholder="Optional note in the box (Return = new line)"></textarea>
+    <textarea id="noteIn" rows="1" autocomplete="off" placeholder="Note (Return = new line)"></textarea>
   </div>
   <div class="row" id="editRow2" hidden>
     <div class="lbl">Size</div>
@@ -182,7 +184,7 @@
 <script src="markup-engine.js"></script>
 <script>
 'use strict';
-const APP_VERSION = '2026-12-15-c';
+const APP_VERSION = '2026-12-15-d';
 const $ = (id) => document.getElementById(id);
 $('verFoot').textContent = 'Markup v' + APP_VERSION;
 $('ver').textContent = 'Version ' + APP_VERSION + ' · works offline once opened · nothing is uploaded';
